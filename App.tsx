@@ -1,20 +1,26 @@
+ import "./global.css";
+import RootNavigation from '@/navigation';
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
-
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { createAsyncStoragePersister } from "@tanstack/query-async-storage-persister";
+import AsyncStorage from "@react-native-async-storage/async-storage"
+import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
+import { queryClient } from "@/api/client";
 export default function App() {
+
+  const persister = createAsyncStoragePersister({
+    storage: AsyncStorage,
+  })
+
   return (
-    <View style={styles.container}>
-      <Text>Open up App.tsx to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
+    <PersistQueryClientProvider
+      client={queryClient}
+      persistOptions={{persister}}
+    >
+      <SafeAreaProvider>
+        <RootNavigation />
+        <StatusBar style="auto" />
+      </SafeAreaProvider>
+    </PersistQueryClientProvider>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
